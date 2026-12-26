@@ -1,0 +1,181 @@
+==================
+Empty entity, no final newline
+==================
+entity user {}
+---
+
+(source_file
+  (entity_definition
+    (identifier)
+    (open_brace)
+    (close_brace)))
+
+==================
+Comments
+==================
+// line
+/* block
+   comment */
+entity user {}
+---
+
+(source_file
+  (comment)
+  (comment)
+  (entity_definition
+    (identifier)
+    (open_brace)
+    (close_brace)))
+
+==================
+Relations and attributes
+==================
+entity document {
+  relation owner @user @team#member
+  attribute public boolean
+  attribute tags string[]
+}
+---
+
+(source_file
+  (entity_definition
+    (identifier)
+    (open_brace)
+    (relation_definition
+      (identifier)
+      (relation_association
+        (identifier))
+      (relation_association
+        (identifier)
+        (relation_member
+          (identifier))))
+    (attribute_definition
+      (identifier)
+      (attribute_type
+        (boolean_type)))
+    (attribute_definition
+      (identifier)
+      (attribute_type
+        (string_type)))
+    (close_brace)))
+
+==================
+Actions and permissions
+==================
+entity document {
+  action share=owner
+  permission view = (owner or parent.view)
+    and not banned
+  permission edit = check_ip(request.ip) or owner
+}
+---
+
+(source_file
+  (entity_definition
+    (identifier)
+    (open_brace)
+    (action_definition
+      (identifier)
+      (assignment)
+      (identifier))
+    (permission_definition
+      (identifier)
+      (assignment)
+      (open_parenthesis)
+      (identifier)
+      (or_statement)
+      (selector_expression
+        (identifier)
+        (field_identifier))
+      (close_parenthesis)
+      (and_statement)
+      (not_statement)
+      (identifier))
+    (permission_definition
+      (identifier)
+      (assignment)
+      (call_expression
+        (identifier)
+        (argument_list
+          (selector_expression
+            (identifier)
+            (field_identifier))))
+      (or_statement)
+      (identifier))
+    (close_brace)))
+
+==================
+Rules with CEL operators and literals
+==================
+rule check_ip(ip string, range string[]) {
+  ip in range && !(ip == "0.0.0.0" || ip != '1')
+}
+
+rule check_limit(limit integer, amount double) {
+  limit >= amount && amount * 1.5 < 100
+}
+---
+
+(source_file
+  (rule_definition
+    (identifier)
+    (open_parenthesis)
+    (rule_parameter
+      (identifier)
+      (attribute_type
+        (string_type)))
+    (rule_parameter
+      (identifier)
+      (attribute_type
+        (string_type)))
+    (close_parenthesis)
+    (open_brace)
+    (rule_conditional
+      (identifier)
+      (conditional_statement
+        (in_statement))
+      (identifier)
+      (conditional_statement
+        (logical_and))
+      (conditional_statement
+        (logical_not))
+      (open_parenthesis)
+      (identifier)
+      (conditional_statement
+        (eq))
+      (string)
+      (conditional_statement
+        (logical_or))
+      (identifier)
+      (conditional_statement
+        (ne))
+      (string)
+      (close_parenthesis))
+    (close_brace))
+  (rule_definition
+    (identifier)
+    (open_parenthesis)
+    (rule_parameter
+      (identifier)
+      (attribute_type
+        (integer_type)))
+    (rule_parameter
+      (identifier)
+      (attribute_type
+        (double_type)))
+    (close_parenthesis)
+    (open_brace)
+    (rule_conditional
+      (identifier)
+      (conditional_statement
+        (gte))
+      (identifier)
+      (conditional_statement
+        (logical_and))
+      (identifier)
+      (arithmetic_operator)
+      (number)
+      (conditional_statement
+        (lt))
+      (number))
+    (close_brace)))

@@ -17,6 +17,10 @@
   (ne)
   (lt)
   (lte)
+  (eq)
+  (logical_and)
+  (logical_or)
+  (logical_not)
 ]@keyword.conditional
 
 (comment) @comment
@@ -45,3 +49,8 @@
   "integer"
   "double"
 ] @type
+
+(number) @number
+(string) @string
+(boolean) @boolean
+(arithmetic_operator) @operator

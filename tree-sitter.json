@@ -1,0 +1,28 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "perm",
+      "camelcase": "Perm",
+      "scope": "source.perm",
+      "path": ".",
+      "file-types": ["perm"],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^perm$"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "Permify schema grammar for tree-sitter",
+    "authors": [
+      {
+        "name": "Steven Turturo",
+        "email": "steven@dryheatlabs.com"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/grammar-grove/tree-sitter-perm"
+    }
+  }
+}

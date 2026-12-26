@@ -4,6 +4,10 @@
     "named": true,
     "subtypes": [
       {
+        "type": "boolean",
+        "named": true
+      },
+      {
         "type": "call_expression",
         "named": true
       },
@@ -12,7 +16,15 @@
         "named": true
       },
       {
+        "type": "number",
+        "named": true
+      },
+      {
         "type": "selector_expression",
+        "named": true
+      },
+      {
+        "type": "string",
         "named": true
       }
     ]
@@ -89,6 +101,11 @@
     }
   },
   {
+    "type": "arithmetic_operator",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "attribute_definition",
     "named": true,
     "fields": {
@@ -142,6 +159,11 @@
     }
   },
   {
+    "type": "boolean",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "boolean_type",
     "named": true,
     "fields": {}
@@ -173,6 +195,11 @@
     }
   },
   {
+    "type": "close_bracket",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "close_parenthesis",
     "named": true,
     "fields": {}
@@ -190,6 +217,10 @@
           "named": true
         },
         {
+          "type": "eq",
+          "named": true
+        },
+        {
           "type": "gt",
           "named": true
         },
@@ -199,6 +230,18 @@
         },
         {
           "type": "in_statement",
+          "named": true
+        },
+        {
+          "type": "logical_and",
+          "named": true
+        },
+        {
+          "type": "logical_not",
+          "named": true
+        },
+        {
+          "type": "logical_or",
           "named": true
         },
         {
@@ -281,6 +324,11 @@
     "fields": {}
   },
   {
+    "type": "open_bracket",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "open_parenthesis",
     "named": true,
     "fields": {}
@@ -333,6 +381,10 @@
           },
           {
             "type": "or_statement",
+            "named": true
+          },
+          {
+            "type": "selector_expression",
             "named": true
           }
         ]
@@ -449,14 +501,34 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
+        {
+          "type": "_expression",
+          "named": true
+        },
+        {
+          "type": "arithmetic_operator",
+          "named": true
+        },
+        {
+          "type": "close_bracket",
+          "named": true
+        },
+        {
+          "type": "close_parenthesis",
+          "named": true
+        },
         {
           "type": "conditional_statement",
           "named": true
         },
         {
-          "type": "identifier",
+          "type": "open_bracket",
+          "named": true
+        },
+        {
+          "type": "open_parenthesis",
           "named": true
         }
       ]
@@ -556,6 +628,7 @@
   {
     "type": "source_file",
     "named": true,
+    "root": true,
     "fields": {},
     "children": {
       "multiple": true,
@@ -578,11 +651,11 @@
     "fields": {}
   },
   {
-    "type": "\n",
+    "type": "#",
     "named": false
   },
   {
-    "type": "#",
+    "type": "%",
     "named": false
   },
   {
@@ -594,11 +667,27 @@
     "named": false
   },
   {
+    "type": "*",
+    "named": false
+  },
+  {
+    "type": "+",
+    "named": false
+  },
+  {
     "type": ",",
     "named": false
   },
   {
+    "type": "-",
+    "named": false
+  },
+  {
     "type": ".",
+    "named": false
+  },
+  {
+    "type": "/",
     "named": false
   },
   {
@@ -635,7 +724,8 @@
   },
   {
     "type": "comment",
-    "named": true
+    "named": true,
+    "extra": true
   },
   {
     "type": "double",
@@ -643,6 +733,14 @@
   },
   {
     "type": "entity",
+    "named": false
+  },
+  {
+    "type": "eq",
+    "named": true
+  },
+  {
+    "type": "false",
     "named": false
   },
   {
@@ -670,6 +768,18 @@
     "named": false
   },
   {
+    "type": "logical_and",
+    "named": true
+  },
+  {
+    "type": "logical_not",
+    "named": true
+  },
+  {
+    "type": "logical_or",
+    "named": true
+  },
+  {
     "type": "lt",
     "named": true
   },
@@ -683,6 +793,10 @@
   },
   {
     "type": "not_statement",
+    "named": true
+  },
+  {
+    "type": "number",
     "named": true
   },
   {
@@ -707,6 +821,14 @@
   },
   {
     "type": "string",
+    "named": false
+  },
+  {
+    "type": "string",
+    "named": true
+  },
+  {
+    "type": "true",
     "named": false
   }
 ]

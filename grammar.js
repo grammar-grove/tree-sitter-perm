@@ -4,8 +4,6 @@
  * @license MIT
  */
 
-const newline = "\n";
-
 const PREC = {
   primary: 7,
   unary: 6,
@@ -22,12 +20,14 @@ module.exports = grammar({
 
   extras: ($) => [$.comment, /\s+/],
 
+  word: ($) => $.identifier,
+
   conflicts: ($) => [],
 
   supertypes: ($) => [$._expression],
 
   rules: {
-    source_file: ($) => repeat(seq($._instruction, "\n")),
+    source_file: ($) => repeat($._instruction),
 
     _instruction: ($) => choice($.entity_definition, $.rule_definition),
 
@@ -37,14 +37,7 @@ module.exports = grammar({
         field("name", $.identifier),
         $.open_brace,
         optional(
-          repeat(
-            choice(
-              $.relation_definition,
-              $.action_definition,
-              $.attribute_definition,
-              $.permission_definition,
-            ),
-          ),
+          repeat(choice($.relation_definition, $.action_definition, $.attribute_definition, $.permission_definition)),
         ),
         $.close_brace,
       ),
@@ -55,27 +48,14 @@ module.exports = grammar({
         field("relation_name", $.identifier),
         $.relation_association,
         optional(
-          repeat(
-            choice(
-              $.and_statement,
-              $.or_statement,
-              $.not_statement,
-              $.in_statement,
-              $.relation_association,
-            ),
-          ),
+          repeat(choice($.and_statement, $.or_statement, $.not_statement, $.in_statement, $.relation_association)),
         ),
       ),
 
     relation_association: ($) =>
-      seq(
-        /@/,
-        field("association_name", $.identifier),
-        field("member", optional($.relation_member)),
-      ),
+      seq(/@/, field("association_name", $.identifier), field("member", optional($.relation_member))),
 
-    relation_member: ($) =>
-      seq(field("hash", "#"), field("member", $.identifier)),
+    relation_member: ($) => seq(field("hash", "#"), field("member", $.identifier)),
 
     action_definition: ($) =>
       seq(
@@ -117,21 +97,16 @@ module.exports = grammar({
                 $.and_statement,
                 $.not_statement,
                 $.in_statement,
+                $.selector_expression,
               ),
             ),
           ),
         ),
       ),
 
-    attribute_definition: ($) =>
-      seq(
-        "attribute",
-        field("name", $.identifier),
-        field("type", $.attribute_type),
-      ),
+    attribute_definition: ($) => seq("attribute", field("name", $.identifier), field("type", $.attribute_type)),
 
-    attribute_type: ($) =>
-      choice($.boolean_type, $.string_type, $.integer_type, $.double_type),
+    attribute_type: ($) => choice($.boolean_type, $.string_type, $.integer_type, $.double_type),
 
     rule_definition: ($) =>
       seq(
@@ -146,21 +121,27 @@ module.exports = grammar({
       ),
 
     rule_parameter: ($) => seq($.identifier, $.attribute_type),
+    // Rule bodies are CEL expressions, kept as a flat sequence of terms and operators.
     rule_conditional: ($) =>
-      seq($.identifier, repeat(choice($.identifier, $.conditional_statement))),
-
-    call_expression: ($) =>
-      prec(
-        PREC.primary,
-        seq(
-          field("function", $.identifier),
-          field("arguments", $.argument_list),
+      repeat1(
+        choice(
+          $._expression,
+          $.conditional_statement,
+          $.arithmetic_operator,
+          $.open_parenthesis,
+          $.close_parenthesis,
+          $.open_bracket,
+          $.close_bracket,
+          ",",
         ),
       ),
 
+    call_expression: ($) =>
+      prec(PREC.primary, seq(field("function", $.identifier), field("arguments", $.argument_list))),
+
     // helpers
     variable: () => token.immediate(/[a-zA-Z_][a-zA-Z0-9_]*/),
-    comment: () => /\/\/.*/,
+    comment: () => token(choice(/\/\/.*/, /\/\*[^*]*\*+([^/*][^*]*\*+)*\//)),
     identifier: ($) => /[_\p{XID_Start}][_\p{XID_Continue}]*/,
     open_brace: ($) => "{",
     close_brace: ($) => "}",
@@ -169,16 +150,24 @@ module.exports = grammar({
     open_bracket: ($) => "[",
     close_bracket: ($) => "]",
     octothorpe: ($) => "#",
-    and_statement: ($) => " and ",
-    or_statement: ($) => " or ",
-    not_statement: ($) => " not ",
-    in_statement: ($) => " in ",
+    and_statement: ($) => "and",
+    or_statement: ($) => "or",
+    not_statement: ($) => "not",
+    in_statement: ($) => "in",
     gt: ($) => ">",
     gte: ($) => ">=",
     ne: ($) => "!=",
     lt: ($) => "<",
     lte: ($) => "<=",
-    assignment: ($) => " = ",
+    assignment: ($) => "=",
+    eq: ($) => "==",
+    logical_and: ($) => "&&",
+    logical_or: ($) => "||",
+    logical_not: ($) => "!",
+    arithmetic_operator: () => choice("+", "-", "*", "/", "%"),
+    number: () => /\d+(\.\d+)?/,
+    string: () => token(choice(/"([^"\\\n]|\\.)*"/, /'([^'\\\n]|\\.)*'/)),
+    boolean: () => choice("true", "false"),
     conditional_statement: ($) =>
       choice(
         $.lt,
@@ -190,31 +179,22 @@ module.exports = grammar({
         $.or_statement,
         $.not_statement,
         $.in_statement,
+        $.eq,
+        $.logical_and,
+        $.logical_or,
+        $.logical_not,
       ),
     boolean_type: ($) => seq("boolean", optional(seq("[", "]"))),
     string_type: ($) => seq("string", optional(seq("[", "]"))),
     integer_type: ($) => seq("integer", optional(seq("[", "]"))),
     double_type: ($) => seq("double", optional(seq("[", "]"))),
 
-    argument_list: ($) =>
-      seq(
-        "(",
-        optional(seq($._expression, repeat(seq(",", choice($._expression))))),
-        ")",
-      ),
+    argument_list: ($) => seq("(", optional(seq($._expression, repeat(seq(",", choice($._expression))))), ")"),
 
     selector_expression: ($) =>
-      prec(
-        PREC.primary,
-        seq(
-          field("operand", $._expression),
-          ".",
-          field("field", $._field_identifier),
-        ),
-      ),
+      prec(PREC.primary, seq(field("operand", $._expression), ".", field("field", $._field_identifier))),
 
     _field_identifier: ($) => alias($.identifier, $.field_identifier),
-    _expression: ($) =>
-      choice($.identifier, $.call_expression, $.selector_expression),
+    _expression: ($) => choice($.identifier, $.call_expression, $.selector_expression, $.number, $.string, $.boolean),
   },
 });

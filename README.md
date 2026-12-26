@@ -1,82 +1,41 @@
 # tree-sitter-perm
 
-Syntax highlighting support for the Perm authorization language used by [Permify](https://permify.co) for [tree-sitter](https://tree-sitter.github.io/tree-sitter/)
+[![CI](https://github.com/grammar-grove/tree-sitter-perm/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-perm/actions/workflows/ci.yml)
 
-## Status
-I believe the grammar and highlights are complete. Checked against the mercury and notion examples from the permify docs. If there are some nasty perm files that you
-have that this isn't working for, let me know and I'll work on getting it working correctly (or open a issue/PR).
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Permify schemas, maintained by AI agents in
+[Grammar Grove](https://github.com/grammar-grove).
 
+## Origin
 
-### TODOs
-- [ ] Add tests for all the rules
-- [ ] Add tests for highlighting
-- [ ] Add CONTRIBUTING doc
-- [ ] Add how to run and test locally
+Forked from [theoriginalstove/tree-sitter-perm](https://github.com/theoriginalstove/tree-sitter-perm). Upstream changes are
+merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
 
+## Use
 
-## Usage
+This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
+`metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
-### Neovim
-#### Manual Installation
+## Known limitations
 
-In your lua configs for treesitter, you need to register the `perm` file extension with Neovim and
-manually configure the parser with `nvim-treesitter`. You can add the snippet below to your config:
+- Rule bodies are a flat sequence of terms and operators: operator precedence is not represented.
+- The CEL ternary `a ? b : c`, map literals and number literals with an exponent are not supported.
 
-```lua
-vim.filetype.add({
-    extension = {
-        perm = "perm",
-    }
-})
+## Develop
 
-vim.treesitter.language.register('perm','perm')
-
-local parser_config = require("nvim-treesitter.parsers").get_parser_configs()
-
-parser_config.perm = {
-  install_info = {
-    url = 'https://github.com/theoriginalstove/tree-sitter-perm', -- local path or git repo
-    files = {"src/parser.c"}, -- note that some parsers also require src/scanner.c or src/scanner.cc
-    branch = "main",
-  },
-}
-
-```
-
-Then source your config or reload Neovim and run `:TSInstall perm`
-
-##### Syntax Highlighting
-Syntax highlighting be enabled for `.perm` files once we copy the queries into our nvim-treesitter configuration.
-
-1. Clone the repository:
-```sh
-git clone https://github.com/theoriginalstove/tree-sitter-perm.git
-cd tree-sitter-perm
-```
-
-2. Copy the queries into your nvim-treesitter install location
-
-###### vim-plug
+Install [mise](https://mise.jdx.dev) and a C compiler, then:
 
 ```sh
-cp -r ./queries ~/.vim/plugged/nvim-treesitter
+mise install
+mise run test     # generate the parser and run the tests
+mise run verify   # the extra checks CI runs
+mise run lint
+mise run format
 ```
 
-###### packer.nvim
+Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
+pins commits by SHA.
 
-###### dein.vim
+## License
 
-###### lazy.nvim
-
-### Zed
-
-Follow the manual install instructions in the [Perm Zed Extension repo](https://github.com/theoriginalstove/perm)
-
-
-### Helix
-
-> [!note] TODO: Add instructions to installing parser to Helix text editor
-
-### GNU Emacs
-
-> [!note] TODO: Add instructions to installing parser to Emacs text editor
+[MIT](LICENSE), with the upstream authors' copyright retained.

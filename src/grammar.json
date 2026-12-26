@@ -1,20 +1,13 @@
 {
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/grammar.schema.json",
   "name": "perm",
+  "word": "identifier",
   "rules": {
     "source_file": {
       "type": "REPEAT",
       "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "SYMBOL",
-            "name": "_instruction"
-          },
-          {
-            "type": "STRING",
-            "value": "\n"
-          }
-        ]
+        "type": "SYMBOL",
+        "name": "_instruction"
       }
     },
     "_instruction": {
@@ -332,6 +325,10 @@
                     {
                       "type": "SYMBOL",
                       "name": "in_statement"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "selector_expression"
                     }
                   ]
                 }
@@ -465,29 +462,44 @@
       ]
     },
     "rule_conditional": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "identifier"
-        },
-        {
-          "type": "REPEAT",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "identifier"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "conditional_statement"
-              }
-            ]
+      "type": "REPEAT1",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_expression"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "conditional_statement"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "arithmetic_operator"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "open_parenthesis"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "close_parenthesis"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "open_bracket"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "close_bracket"
+          },
+          {
+            "type": "STRING",
+            "value": ","
           }
-        }
-      ]
+        ]
+      }
     },
     "call_expression": {
       "type": "PREC",
@@ -522,8 +534,20 @@
       }
     },
     "comment": {
-      "type": "PATTERN",
-      "value": "\\/\\/.*"
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "\\/\\/.*"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\/\\*[^*]*\\*+([^/*][^*]*\\*+)*\\/"
+          }
+        ]
+      }
     },
     "identifier": {
       "type": "PATTERN",
@@ -559,19 +583,19 @@
     },
     "and_statement": {
       "type": "STRING",
-      "value": " and "
+      "value": "and"
     },
     "or_statement": {
       "type": "STRING",
-      "value": " or "
+      "value": "or"
     },
     "not_statement": {
       "type": "STRING",
-      "value": " not "
+      "value": "not"
     },
     "in_statement": {
       "type": "STRING",
-      "value": " in "
+      "value": "in"
     },
     "gt": {
       "type": "STRING",
@@ -595,7 +619,81 @@
     },
     "assignment": {
       "type": "STRING",
-      "value": " = "
+      "value": "="
+    },
+    "eq": {
+      "type": "STRING",
+      "value": "=="
+    },
+    "logical_and": {
+      "type": "STRING",
+      "value": "&&"
+    },
+    "logical_or": {
+      "type": "STRING",
+      "value": "||"
+    },
+    "logical_not": {
+      "type": "STRING",
+      "value": "!"
+    },
+    "arithmetic_operator": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "+"
+        },
+        {
+          "type": "STRING",
+          "value": "-"
+        },
+        {
+          "type": "STRING",
+          "value": "*"
+        },
+        {
+          "type": "STRING",
+          "value": "/"
+        },
+        {
+          "type": "STRING",
+          "value": "%"
+        }
+      ]
+    },
+    "number": {
+      "type": "PATTERN",
+      "value": "\\d+(\\.\\d+)?"
+    },
+    "string": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "\"([^\"\\\\\\n]|\\\\.)*\""
+          },
+          {
+            "type": "PATTERN",
+            "value": "'([^'\\\\\\n]|\\\\.)*'"
+          }
+        ]
+      }
+    },
+    "boolean": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "true"
+        },
+        {
+          "type": "STRING",
+          "value": "false"
+        }
+      ]
     },
     "conditional_statement": {
       "type": "CHOICE",
@@ -635,6 +733,22 @@
         {
           "type": "SYMBOL",
           "name": "in_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "eq"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "logical_and"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "logical_or"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "logical_not"
         }
       ]
     },
@@ -861,6 +975,18 @@
         {
           "type": "SYMBOL",
           "name": "selector_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "number"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "string"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "boolean"
         }
       ]
     }
@@ -881,5 +1007,6 @@
   "inline": [],
   "supertypes": [
     "_expression"
-  ]
+  ],
+  "reserved": {}
 }
